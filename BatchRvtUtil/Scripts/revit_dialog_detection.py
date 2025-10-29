@@ -147,8 +147,16 @@ def SendButtonClick(buttons, output):
 
 def DismissRevitDialogBox(title, buttons, targetButtonText, output):
     targetButtons = ui_automation_util.FilterControlsByText(buttons, targetButtonText)
+
     if len(targetButtons) == 1:
         targetButton = targetButtons[0]
+    elif len(buttons) == 1 and not targetButtonText: 
+        """
+        If dialog has a single button and input targetButtonText is None we can assume that 
+        we just want to click on that single button.
+        """
+        targetButton = buttons[0]
+        output("No target button text provided and dialog contains a single button which are set to click.")
     else:
         output()
         output("WARNING: Could not find suitable button to click for '" + title + "' dialog box!")
@@ -251,7 +259,7 @@ def DismissCheekyRevitDialogBoxes(revitProcessId, output_):
             elif enabledDialog.WindowText == ELEMENTS_LOST_ON_IMPORT_TITLE and len(buttons) == 1:
                 output()
                 output("'" + enabledDialog.WindowText + "' dialog box detected.")
-                DismissRevitDialogBox(enabledDialog.WindowText, buttons, CERRAR_BUTTON_TEXT, output)
+                DismissRevitDialogBox(enabledDialog.WindowText, buttons, "", output)
                 #######
             elif enabledDialog.WindowText in ["Revit", str.Empty] and len(buttons) == 0 and len(win32Buttons) > 0:
                 output()
